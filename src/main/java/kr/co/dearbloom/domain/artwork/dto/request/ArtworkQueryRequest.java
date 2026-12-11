@@ -3,6 +3,7 @@ package kr.co.dearbloom.domain.artwork.dto.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import kr.co.dearbloom.domain.artist.entity.artist.Region;
 import kr.co.dearbloom.domain.artwork.dto.type.ArtworkSortOrder;
 import lombok.Getter;
@@ -46,6 +47,11 @@ public class ArtworkQueryRequest {
     @Max(6)
     private Integer headCount;
 
+    @Schema(description = "학교 ID. 이 학교를 촬영 가능 학교로 등록한 작가의 작품만 조회합니다. 학교별 페이지에서 사용합니다.",
+            example = "1")
+    @Positive
+    private Long universityId;
+
     @Schema(description = "정렬 기준. LATEST(기본순=등록 최신순) / PRICE_LOW(낮은 가격순) / PRICE_HIGH(높은 가격순).",
             defaultValue = "LATEST")
     private ArtworkSortOrder sort = ArtworkSortOrder.LATEST;
@@ -71,6 +77,7 @@ public class ArtworkQueryRequest {
                 && endDate == null
                 && region == null
                 && headCount == null
+                && universityId == null
                 && cursor == null
                 && sort == ArtworkSortOrder.LATEST;
     }

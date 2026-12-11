@@ -78,6 +78,7 @@ public class ArtworkQueryService {
                 resolveAvailableDayOfWeeks(request.getStartDate(), request.getEndDate()),
                 request.getRegion(),
                 request.getHeadCount(),
+                request.getUniversityId(),
                 request.getSort());
     }
 

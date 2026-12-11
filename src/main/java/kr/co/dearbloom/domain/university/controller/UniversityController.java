@@ -1,6 +1,8 @@
 package kr.co.dearbloom.domain.university.controller;
 
+import kr.co.dearbloom.domain.artist.service.university.ArtistUniversityQueryService;
 import kr.co.dearbloom.domain.university.dto.UniversitySearchResponse;
+import kr.co.dearbloom.domain.university.dto.UniversityWithArtistCountResponse;
 import kr.co.dearbloom.domain.university.service.UniversitySearchService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +27,7 @@ import java.util.List;
 @Tag(name = "1-4 [Common] University", description = "대학교 API")
 public class UniversityController {
     private final UniversitySearchService universitySearchService;
+    private final ArtistUniversityQueryService artistUniversityQueryService;
 
     @Operation(
             summary = "대학교 검색 (prefix 자동완성)",
@@ -56,6 +59,24 @@ public class UniversityController {
     ) {
         return ResponseEntity.ok(ApiResponse.success(
                 universitySearchService.search(keyword, limit)
+        ));
+    }
+
+    @Operation(
+            summary = "작가가 있는 학교 목록",
+            description = """
+                작가가 1명 이상 촬영 가능 학교로 등록한 학교만 반환합니다. 로그인하지 않아도 조회할 수 있습니다.
+
+                - artistCount: 그 학교를 등록한 작가 수
+                - 정렬: 학교명 → 학교 ID 순
+                - 해당하는 학교가 없으면 빈 배열
+                - 학교별 작품은 GET /api/artworks?universityId={universityId} 로 조회합니다.
+                """
+    )
+    @GetMapping("/with-artists")
+    public ResponseEntity<ApiResponse<List<UniversityWithArtistCountResponse>>> getUniversitiesWithArtists() {
+        return ResponseEntity.ok(ApiResponse.success(
+                artistUniversityQueryService.findUniversitiesWithArtistCount()
         ));
     }
 }
