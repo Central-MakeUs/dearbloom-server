@@ -7,6 +7,7 @@ import kr.co.dearbloom.domain.artist.entity.artist.Artist;
 import kr.co.dearbloom.domain.artist.service.artist.ArtistCommandService;
 import kr.co.dearbloom.domain.artist.service.artist.ArtistQueryService;
 import kr.co.dearbloom.domain.artist.service.schedule.ScheduleCommandService;
+import kr.co.dearbloom.domain.artist.service.university.ArtistUniversityCommandService;
 import kr.co.dearbloom.domain.artwork.event.ArtworkExploreChangedEvent;
 import kr.co.dearbloom.domain.artwork.service.ArtworkWithdrawalService;
 import kr.co.dearbloom.domain.auth.dto.TokenRefreshResponse;
@@ -43,6 +44,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -57,6 +60,7 @@ public class MemberFacade {
     private final ArtistQueryService artistQueryService;
     private final SavedArtworkCommandService savedArtworkCommandService;
     private final ScheduleCommandService scheduleCommandService;
+    private final ArtistUniversityCommandService artistUniversityCommandService;
     private final ArtworkWithdrawalService artworkWithdrawalService;
     private final ChatWithdrawalService chatWithdrawalService;
     private final ReportCommandService reportCommandService;
@@ -103,7 +107,7 @@ public class MemberFacade {
     }
 
     /**
-     * 작가 온보딩. 닉네임·활동 지역·대표 이미지(선택)로 작가 프로필을 만들고,
+     * 작가 온보딩. 닉네임·활동 지역·대표 이미지(선택)·촬영 가능 학교(선택)로 작가 프로필을 만들고,
      * activeRole 이 ARTIST 로 갱신된 새 accessToken 을 함께 반환한다.
      * <p>
      * 닉네임은 작가를 가리키는 이름이라 중복을 막는다 — 온보딩에서 빠지면 닉네임 수정 API 의
@@ -118,8 +122,13 @@ public class MemberFacade {
         if (request.getImageUrl() != null) {
             fileUrlValidator.validate(request.getImageUrl());
         }
+        // 촬영 가능 학교는 선택. 안 보내면 학교 없이 시작한다.
+        List<University> universities = request.getUniversityIdList() == null
+                ? List.of()
+                : universityQueryService.findAllByIds(request.getUniversityIdList());
         // 해지 후 재온보딩이면 익명화된 행을 되살린다. markAsArtist 로 활성/비활성을 판별하므로 create 를 먼저 호출.
         Artist artist = artistCommandService.create(member, request.getNickname(), request);
+        artistUniversityCommandService.replace(artist, universities);
         Member updated = memberCommandService.markAsArtist(member);
         eventPublisher.publishEvent(
                 new MemberSignedUpEvent(updated.getMemberId(), MemberRole.ARTIST, artist.getNickname()));
@@ -237,6 +246,7 @@ public class MemberFacade {
     private void deleteArtistOwnedData(Artist artist) {
         artworkWithdrawalService.deleteAllByArtist(artist);
         scheduleCommandService.deleteByArtist(artist);
+        artistUniversityCommandService.deleteByArtist(artist);
         chatWithdrawalService.deleteUploadedImages(artist);
         fileCleaner.deleteQuietly(artist.getImageUrl());
         // 이 작가의 작품이 통째로 빠지므로 작품 탐색 첫 화면 캐시를 버린다(커밋 후에 지워진다).
