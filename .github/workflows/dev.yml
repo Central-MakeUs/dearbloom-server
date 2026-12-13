@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKER_IMAGE: dearbloom-server:latest
+  DOCKER_IMAGE: drblm-be:latest
 
 jobs:
   build-and-deploy:
@@ -49,6 +49,6 @@ jobs:
       - name: Deploy with Docker Compose
         working-directory: /home/ubuntu/app
         run: |
-          docker compose up -d --no-deps --force-recreate dearbloom-server
+          docker compose up -d --no-deps --force-recreate drblm-be
           docker image prune -f
           docker builder prune -af
