@@ -8,6 +8,7 @@ import kr.co.dearbloom.domain.artist.dto.artist.request.ArtistIntroUpdateRequest
 import kr.co.dearbloom.domain.artist.dto.artist.request.ArtistNicknameUpdateRequest;
 import kr.co.dearbloom.domain.artist.dto.artist.request.ArtistImageUpdateRequest;
 import kr.co.dearbloom.domain.artist.dto.artist.request.ArtistRegionUpdateRequest;
+import kr.co.dearbloom.domain.artist.dto.artist.request.ArtistUniversityUpdateRequest;
 import kr.co.dearbloom.domain.artist.dto.artist.response.ArtistDetailResponse;
 import kr.co.dearbloom.domain.artist.dto.artist.response.ArtistResponse;
 import kr.co.dearbloom.domain.artist.entity.artist.Artist;
@@ -38,7 +39,7 @@ public class ArtistController {
     @Operation(summary = "작가 정보 조회",
             description = """
                     현재 로그인한 작가의 프로필(닉네임 / 프로필 이미지),
-                    작가 정보(소개 / 활동 지역), 촬영 정보(출장비 / 패키지)를 조회합니다.
+                    작가 정보(소개 / 활동 지역 / 촬영 가능 학교), 촬영 정보(출장비 / 패키지)를 조회합니다.
                     """)
     @ApiErrorCodes({ErrorCode.INVALID_TOKEN, ErrorCode.EXPIRED_TOKEN,
             ErrorCode.ROLE_ACCESS_DENIED, ErrorCode.ARTIST_NOT_FOUND})
@@ -103,6 +104,26 @@ public class ArtistController {
     ) {
         return ResponseEntity.ok(ApiResponse.success(
                 artistFacade.updateRegions(artist, request)
+        ));
+    }
+
+    @PutMapping("/universities")
+    @Operation(summary = "작가 촬영 가능 학교 수정",
+            description = """
+                    작가가 촬영 가능한 학교를 수정합니다. 작가 본인의 재학 여부와는 관계없습니다.<br>
+                    보낸 값으로 <b>전체 교체</b>되며, <b>빈 배열을 보내면 전부 삭제</b>됩니다. 최대 5개까지 등록할 수 있습니다.<br>
+                    universityId 는 대학교 검색 API(GET /api/universities/search) 의 값을 그대로 사용합니다.<br>
+                    없는 universityId 가 섞여 있거나 최대 개수를 넘기면 400 을 반환하고 아무것도 바꾸지 않습니다.<br>
+                    응답은 작가 정보 조회(GET /api/artists/me) 와 같습니다.
+                    """)
+    @ApiErrorCodes({ErrorCode.INVALID_TOKEN, ErrorCode.EXPIRED_TOKEN, ErrorCode.INVALID_UNIVERSITY,
+            ErrorCode.ROLE_ACCESS_DENIED, ErrorCode.ARTIST_NOT_FOUND})
+    public ResponseEntity<ApiResponse<ArtistDetailResponse>> updateUniversities(
+            @CurrentArtist Artist artist,
+            @RequestBody @Valid ArtistUniversityUpdateRequest request
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                artistFacade.updateUniversities(artist, request)
         ));
     }
 

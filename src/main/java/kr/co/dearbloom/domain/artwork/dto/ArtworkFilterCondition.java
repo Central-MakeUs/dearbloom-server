@@ -14,12 +14,14 @@ import java.util.Set;
  *                            비어 있으면 조건을 만족하는 날이 아예 없다는 뜻</b>(→ 결과 0건).
  * @param region              촬영 지역. null 이면 지역 필터 없음.
  * @param headCount           촬영 희망 인원. null 이면 인원 필터 없음.
+ * @param universityId        작가가 등록한 촬영 가능 학교. null 이면 학교 필터 없음.
  * @param sort                정렬 기준.
  */
 public record ArtworkFilterCondition(
         Set<DayOfWeek> availableDayOfWeeks,
         Region region,
         Integer headCount,
+        Long universityId,
         ArtworkSortOrder sort
 ) {
 }

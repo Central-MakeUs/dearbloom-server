@@ -14,6 +14,7 @@ import kr.co.dearbloom.domain.artist.entity.artist.QArtist;
 import kr.co.dearbloom.domain.artist.entity.artist.Region;
 import kr.co.dearbloom.domain.artist.entity.schedule.QArtistScheduleRule;
 import kr.co.dearbloom.domain.artist.entity.schedule.ScheduleRuleType;
+import kr.co.dearbloom.domain.artist.entity.university.QArtistUniversity;
 import kr.co.dearbloom.domain.artwork.dto.ArtworkCursor;
 import kr.co.dearbloom.domain.artwork.dto.ArtworkFilterCondition;
 import kr.co.dearbloom.domain.artwork.dto.type.ArtworkSortOrder;
@@ -97,7 +98,8 @@ public class ArtworkQueryRepository {
         return new BooleanBuilder()
                 .and(availableDayCondition(condition.availableDayOfWeeks()))
                 .and(regionCondition(condition.region()))
-                .and(headCountCondition(condition.headCount()));
+                .and(headCountCondition(condition.headCount()))
+                .and(universityCondition(condition.universityId()));
     }
 
     /**
@@ -158,6 +160,23 @@ public class ArtworkQueryRepository {
         return artwork.minHeadCount.loe(headCount)
                 .and(artwork.maxHeadCount.isNull()
                         .or(artwork.maxHeadCount.goe(headCount)));
+    }
+
+    /**
+     * 학교 필터 — 작가가 이 학교를 촬영 가능 학교로 등록했는가.
+     * 한 작가가 여러 학교를 등록하므로 바깥에서 조인하면 지역 필터와 같은 행 복제 문제가 생긴다. 그래서 EXISTS 로 본다.
+     * 없는 학교 ID 면 등록한 작가가 없으니 결과는 0건이다.
+     */
+    private BooleanExpression universityCondition(Long universityId) {
+        if (universityId == null) {
+            return null;
+        }
+        QArtistUniversity artistUniversity = QArtistUniversity.artistUniversity;
+        return JPAExpressions.selectOne()
+                .from(artistUniversity)
+                .where(artistUniversity.id.artistId.eq(QArtwork.artwork.artist.artistId),
+                        artistUniversity.id.universityId.eq(universityId))
+                .exists();
     }
 
     /**

@@ -137,9 +137,11 @@ public class MemberController {
     @PostMapping("/artist")
     @Operation(summary = "작가 계정 생성 (온보딩)",
             description = """
-                    닉네임 / 활동 지역 / 대표 이미지를 받아 작가 프로필을 생성합니다.<br>
+                    닉네임 / 활동 지역 / 대표 이미지 / 촬영 가능 학교를 받아 작가 프로필을 생성합니다.<br>
                     닉네임과 활동 지역은 필수, <b>대표 이미지는 선택</b>입니다 — 보내지 않으면 이미지 없이 생성되며
                     이후 대표 이미지 수정 API 로 등록할 수 있습니다.<br>
+                    <b>촬영 가능 학교(universityIdList)도 선택</b>이며 최대 5개입니다.
+                    없는 universityId 가 섞여 있거나 최대 개수를 넘기면 400 을 반환합니다.<br>
                     <b>닉네임</b>은 2-12자의 한글·영문·숫자·<code>_</code> 에 단어 사이 공백까지 허용합니다
                     (앞뒤 공백과 연속 공백은 불가). <b>이미 쓰이는 닉네임이면 409</b> 를 반환하며,
                     이후 닉네임 수정 API 로 변경할 수 있습니다.<br>
@@ -152,7 +154,7 @@ public class MemberController {
                     SEOUL, GYEONGGI_NORTH, GYEONGGI_SOUTH, INCHEON, BUSAN, DAEGU, GWANGJU, DAEJEON_SEJONG, ULSAN,
                     GANGWON, CHUNGBUK, CHUNGNAM, JEONBUK, JEONNAM, GYEONGBUK, GYEONGNAM, JEJU
                     """)
-    @ApiErrorCodes({ErrorCode.EXPIRED_TOKEN, ErrorCode.INVALID_FILE_URL,
+    @ApiErrorCodes({ErrorCode.EXPIRED_TOKEN, ErrorCode.INVALID_FILE_URL, ErrorCode.INVALID_UNIVERSITY,
             ErrorCode.NICKNAME_ALREADY_EXISTS, ErrorCode.ARTIST_ALREADY_EXISTS})
     public ResponseEntity<ApiResponse<ArtistCreateResponse>> createArtist(
             @AuthenticationPrincipal Member member,

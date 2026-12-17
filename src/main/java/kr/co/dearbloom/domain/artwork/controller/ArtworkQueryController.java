@@ -45,6 +45,8 @@ public class ArtworkQueryController {
                     하루만 고르려면 startDate 와 endDate 를 같은 날로 보냅니다. 최대 30일까지 허용합니다.<br>
                     • <b>지역</b>(region): 작가 활동 지역에 포함된 작품만.<br>
                     • <b>인원</b>(headCount): 작품의 minHeadCount ~ maxHeadCount 범위에 들어가는 작품만. 6 은 "6인 이상"입니다.<br>
+                    • <b>학교</b>(universityId): 그 학교를 촬영 가능 학교로 등록한 작가의 작품만. 학교별 페이지용이며,
+                    없는 학교 ID 면 빈 목록입니다.<br>
                     <br>
                     <b>정렬</b>(sort) — 보내지 않으면 <b>LATEST</b> 입니다.<br>
                     • <b>LATEST</b>: 기본순. 등록 최신순입니다. 화면의 "추천순"을 대체<br>
